@@ -1,0 +1,22 @@
+<launch>
+    <!-- LiLoc without RViz: the unchanged config file plus the parameters a user has to set by hand. -->
+    <arg name="config" default="nclt.yaml"/>
+    <arg name="mode"/>
+    <arg name="pcd_dir"/>
+    <arg name="session_dir"/>
+    <arg name="cores" default="3"/>
+    <!-- true: use the measured point times of the bag. nclt.yaml has false: times estimated from the azimuth -->
+    <arg name="point_times" default="true"/>
+
+    <rosparam file="$(find liloc)/config/$(arg config)" command="load"/>
+    <param name="System/mode" type="str" value="$(arg mode)"/>
+    <param name="System/savePCDDirectory" type="str" value="$(arg pcd_dir)"/>
+    <param name="System/saveSessionDirectory" type="str" value="$(arg session_dir)"/>
+    <param name="System/numberOfCores" type="int" value="$(arg cores)"/>
+    <param name="Sensors/have_ring_time_channel" type="bool" value="$(arg point_times)"/>
+
+    <!-- upstream uses respawn="true"; here a crash must end the run and be reported -->
+    <node pkg="liloc" type="liloc_imuPreintegration" name="liloc_imuPreintegration" output="screen" required="true"/>
+    <node pkg="liloc" type="liloc_imageProjection" name="liloc_imageProjection" output="screen" required="true"/>
+    <node pkg="liloc" type="liloc_mapOptmization" name="liloc_mapOptmization" output="screen" required="true"/>
+</launch>
